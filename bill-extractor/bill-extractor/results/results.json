@@ -1,0 +1,268 @@
+{
+  "generated_at": "2026-12-14T12:58:18.771151+00:00",
+  "settings": {
+    "primary_model": "gemini-3.5-flash-lite",
+    "escalation_model": null,
+    "pages_sent_max": 2,
+    "max_image_tokens": 4784,
+    "extractor": "anthropic"
+  },
+  "pricing": {
+    "source": [
+      "https://ai.google.dev/gemini-api/docs/pricing (έλεγχος 2026-12-11, τιμές paid tier)"
+    ],
+    "usd_per_mtok": {
+      "gemini-3.5-flash-lite": {
+        "input": 0.3,
+        "output": 2.5
+      }
+    },
+    "usd_per_eur": 1.0855,
+    "fx_source": "ΕΚΤ, ισοτιμία αναφοράς 10/12/2026",
+    "formula": "κόστος_$ = tokens_εισόδου × τιμή_εισόδου/1.000.000 + tokens_εξόδου × τιμή_εξόδου/1.000.000; κόστος_€ = κόστος_$ ÷ USD_ανά_EUR"
+  },
+  "summary": {
+    "bills": 3,
+    "succeeded": 3,
+    "escalated": 0,
+    "total_cost_eur": 0.00486495,
+    "mean_cost_eur": 0.00162165,
+    "mean_response_time_s": 2.516
+  },
+  "results": [
+    {
+      "file": "logariasmos_1.pdf",
+      "pages_sent": 2,
+      "image_sizes_px": [
+        "1575x2286",
+        "1575x2286"
+      ],
+      "estimated_image_tokens": 9348,
+      "form": {
+        "full_name": "ΠΑΠΑΔΑΚΗΣ ΝΙΚΟΛΑΟΣ",
+        "street_address": "ΛΕΥΚΑΔΟΣ 27",
+        "postal_code": "11362",
+        "city": "ΑΘΗΝΑ",
+        "supply_number": "1 00527419-03 6"
+      },
+      "field_status": {
+        "full_name": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "street_address": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "Διεύθυνση ακινήτου:",
+          "messages": []
+        },
+        "postal_code": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "city": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "supply_number": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "Αριθμός παροχής",
+          "messages": []
+        }
+      },
+      "provider": "ΔΕΗ",
+      "is_electricity_bill": true,
+      "mailing_address_if_different": "",
+      "warnings": [],
+      "escalated": false,
+      "calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "latency_s": 2.734,
+          "tokens": {
+            "input": 3460,
+            "output": 272
+          },
+          "cost": {
+            "usd": 0.001718,
+            "eur": 0.00158268,
+            "calculation": "3460 tokens εισόδου × $0.30/1M = $0.001038; 272 tokens εξόδου × $2.50/1M = $0.000680; σύνολο $0.001718 ÷ 1.0855 USD/EUR = €0.001583"
+          },
+          "request_id": "4-cfa_WyJe3lxN8P9tiK4As"
+        }
+      ],
+      "response_time_s": 2.734,
+      "tokens": {
+        "input": 3460,
+        "output": 272
+      },
+      "cost_usd": 0.001718,
+      "cost_eur": 0.00158268,
+      "cost_calculation": "3460 tokens εισόδου × $0.30/1M = $0.001038; 272 tokens εξόδου × $2.50/1M = $0.000680; σύνολο $0.001718 ÷ 1.0855 USD/EUR = €0.001583",
+      "errors": []
+    },
+    {
+      "file": "logariasmos_2.pdf",
+      "pages_sent": 2,
+      "image_sizes_px": [
+        "1595x2257",
+        "1595x2257"
+      ],
+      "estimated_image_tokens": 9234,
+      "form": {
+        "full_name": "ΚΑΡΑΓΙΑΝΝΗ ΜΑΡΙΑ",
+        "street_address": "ΣΜΥΡΝΗΣ 22",
+        "postal_code": "13561",
+        "city": "ΑΓ.ΑΝΑΡΓΥΡΟΙ",
+        "supply_number": "1-07214837-09"
+      },
+      "field_status": {
+        "full_name": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "street_address": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "Δ/νση Μετρητή",
+          "messages": []
+        },
+        "postal_code": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "city": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "supply_number": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "Αρ. Παροχής",
+          "messages": []
+        }
+      },
+      "provider": "nrg",
+      "is_electricity_bill": true,
+      "mailing_address_if_different": "ΣΜΥΡΝΗΣ 14 13561 ΑΓ.ΑΝΑΡΓΥΡΟΙ",
+      "warnings": [],
+      "escalated": false,
+      "calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "latency_s": 2.241,
+          "tokens": {
+            "input": 3484,
+            "output": 300
+          },
+          "cost": {
+            "usd": 0.0017952,
+            "eur": 0.0016538,
+            "calculation": "3484 tokens εισόδου × $0.30/1M = $0.001045; 300 tokens εξόδου × $2.50/1M = $0.000750; σύνολο $0.001795 ÷ 1.0855 USD/EUR = €0.001654"
+          },
+          "request_id": "5ucfa4SCH4e1nsEP3_bfiQY"
+        }
+      ],
+      "response_time_s": 2.241,
+      "tokens": {
+        "input": 3484,
+        "output": 300
+      },
+      "cost_usd": 0.0017952,
+      "cost_eur": 0.0016538,
+      "cost_calculation": "3484 tokens εισόδου × $0.30/1M = $0.001045; 300 tokens εξόδου × $2.50/1M = $0.000750; σύνολο $0.001795 ÷ 1.0855 USD/EUR = €0.001654",
+      "errors": []
+    },
+    {
+      "file": "logariasmos_3.pdf",
+      "pages_sent": 2,
+      "image_sizes_px": [
+        "1595x2256",
+        "1595x2256"
+      ],
+      "estimated_image_tokens": 9234,
+      "form": {
+        "full_name": "ΓΕΩΡΓΙΑΔΗΣ ΑΝΔΡΕΑΣ-ΚΩΝΣΤΑΝΤΙΝΟΣ",
+        "street_address": "ΜΑΚΕΔΟΝΙΑΣ 41",
+        "postal_code": "55134",
+        "city": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+        "supply_number": "221849307-02 5"
+      },
+      "field_status": {
+        "full_name": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "street_address": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "Διεύθυνση Παροχής",
+          "messages": []
+        },
+        "postal_code": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "city": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "",
+          "messages": []
+        },
+        "supply_number": {
+          "status": "ok",
+          "confidence": "high",
+          "source_label": "Αριθμός Παροχής",
+          "messages": []
+        }
+      },
+      "provider": "protergia",
+      "is_electricity_bill": true,
+      "mailing_address_if_different": "",
+      "warnings": [],
+      "escalated": false,
+      "calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "latency_s": 2.573,
+          "tokens": {
+            "input": 3484,
+            "output": 289
+          },
+          "cost": {
+            "usd": 0.0017677,
+            "eur": 0.00162847,
+            "calculation": "3484 tokens εισόδου × $0.30/1M = $0.001045; 289 tokens εξόδου × $2.50/1M = $0.000723; σύνολο $0.001768 ÷ 1.0855 USD/EUR = €0.001628"
+          },
+          "request_id": "6ecfa6vpCMyyvdIPqJWrkQM"
+        }
+      ],
+      "response_time_s": 2.573,
+      "tokens": {
+        "input": 3484,
+        "output": 289
+      },
+      "cost_usd": 0.0017677,
+      "cost_eur": 0.00162847,
+      "cost_calculation": "3484 tokens εισόδου × $0.30/1M = $0.001045; 289 tokens εξόδου × $2.50/1M = $0.000723; σύνολο $0.001768 ÷ 1.0855 USD/EUR = €0.001628",
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Φόρμα από λογαριασμό ρεύματος</title>
+<style>
+  :root { --ok:#1a7f37; --check:#9a6700; --bad:#cf222e; --line:#d0d7de; --muted:#57606a; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color:#1f2328; background:#f6f8fa; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; }
+  header h1 { font-size:18px; margin:0; }
+  main { display:grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 460px); gap:20px; padding:20px 24px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  #drop { border:2px dashed var(--line); border-radius:8px; padding:28px; text-align:center; color:var(--muted); cursor:pointer; }
+  #drop.over { border-color:#0969da; background:#f0f6ff; }
+  #preview { margin-top:12px; height:70vh; display:none; }
+  #preview iframe, #preview img { width:100%; height:100%; object-fit:contain; border:1px solid var(--line); border-radius:6px; background:#fafafa; }
+  label { display:block; font-weight:600; margin-top:14px; }
+  .row { display:flex; align-items:center; gap:8px; }
+  input[type=text] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:15px; }
+  input.ok { border-color: var(--ok); } input.check { border-color: var(--check); background:#fff8c5; }
+  input.invalid, input.missing { border-color: var(--bad); background:#ffebe9; }
+  .badge { font-size:12px; padding:2px 8px; border-radius:10px; white-space:nowrap; color:#fff; }
+  .badge.ok { background:var(--ok); } .badge.check { background:var(--check); }
+  .badge.invalid, .badge.missing { background:var(--bad); }
+  .hint { font-size:13px; color:var(--muted); margin-top:4px; }
+  .hint.err { color: var(--bad); }
+  .notes { margin:12px 0 0; padding:10px 12px; background:#fff8c5; border:1px solid #d4a72c; border-radius:6px; font-size:14px; display:none; }
+  .notes.error { background:#ffebe9; border-color:#ff8182; }
+  button { margin-top:18px; padding:10px 16px; border-radius:6px; border:1px solid #1f883d; background:#1f883d; color:#fff; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  #meta { font-size:12px; color:var(--muted); margin-top:14px; }
+  #status { margin-top:10px; font-size:14px; }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #ccc; border-top-color:#0969da; border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header><h1>Νέα σύμβαση ρεύματος: στοιχεία από τον λογαριασμό</h1></header>
+<main>
+  <section class="card">
+    <div id="drop" tabindex="0">
+      <strong>Ανέβασε τον λογαριασμό ρεύματος</strong><br>
+      PDF, JPG ή PNG. Σύρε το αρχείο εδώ ή κάνε κλικ.
+      <input id="file" type="file" accept="application/pdf,image/jpeg,image/png" hidden>
+    </div>
+    <div id="status"></div>
+    <div id="preview"></div>
+  </section>
+
+  <section class="card">
+    <form id="form" novalidate>
+      <div id="fields"></div>
+      <div id="notes" class="notes"></div>
+      <button id="submit" type="submit">Υποβολή</button>
+      <div id="result" class="hint"></div>
+      <div id="meta"></div>
+    </form>
+  </section>
+</main>
+
+<script>
+const BADGE = { ok: "Εντάξει", check: "Έλεγξε", invalid: "Λάθος μορφή", missing: "Δεν βρέθηκε" };
+let FIELDS = [];
+let extractionId = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function init() {
+  const cfg = await (await fetch("/api/config")).json();
+  FIELDS = cfg.fields;
+  $("fields").innerHTML = FIELDS.map(f => `
+    <label for="f_${f.name}">${esc(f.label)}</label>
+    <div class="row"><input type="text" id="f_${f.name}" name="${f.name}" autocomplete="off">
+      <span class="badge" id="b_${f.name}" hidden></span></div>
+    <div class="hint" id="h_${f.name}"></div>`).join("");
+  FIELDS.forEach(f => $("f_" + f.name).addEventListener("input", () => markEdited(f.name)));
+}
+
+function markEdited(name) {
+  const input = $("f_" + name);
+  input.className = "";
+  const b = $("b_" + name); b.hidden = false; b.className = "badge ok"; b.textContent = "Από χρήστη";
+  $("h_" + name).className = "hint";
+}
+
+function setStatus(html) { $("status").innerHTML = html; }
+
+function showPreview(file) {
+  const url = URL.createObjectURL(file);
+  const box = $("preview");
+  box.style.display = "block";
+  box.innerHTML = file.type === "application/pdf"
+    ? `<iframe src="${url}" title="Προεπισκόπηση"></iframe>`
+    : `<img src="${url}" alt="Προεπισκόπηση λογαριασμού">`;
+}
+
+function showNotes(lines, isError) {
+  const n = $("notes");
+  if (!lines.length) { n.style.display = "none"; return; }
+  n.className = "notes" + (isError ? " error" : "");
+  n.innerHTML = lines.map(esc).join("<br>");
+  n.style.display = "block";
+}
+
+async function upload(file) {
+  if (!file) return;
+  showPreview(file);
+  extractionId = null;
+  $("result").textContent = ""; $("meta").textContent = "";
+  showNotes([]);
+  setStatus('<span class="spinner"></span>Διαβάζω τον λογαριασμό…');
+  $("submit").disabled = true;
+  const fd = new FormData(); fd.append("file", file);
+  try {
+    const r = await fetch("/api/extract", { method: "POST", body: fd });
+    const data = await r.json();
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Σφάλμα εξαγωγής.");
+    fill(data);
+    setStatus("Έλεγξε τα στοιχεία, διόρθωσε ό,τι χρειάζεται και πάτα Υποβολή.");
+  } catch (e) {
+    setStatus("");
+    showNotes([e.message], true);
+  } finally {
+    $("submit").disabled = false;
+  }
+}
+
+function fill(data) {
+  extractionId = data.extraction_id;
+  for (const f of FIELDS) {
+    const r = data.fields[f.name];
+    const input = $("f_" + f.name);
+    input.value = r.value;
+    input.className = r.status;
+    const b = $("b_" + f.name);
+    b.hidden = false; b.className = "badge " + r.status; b.textContent = BADGE[r.status];
+    const src = r.source_label ? `Από: «${r.source_label}». ` : "";
+    $("h_" + f.name).className = "hint" + (r.status === "invalid" || r.status === "missing" ? " err" : "");
+    $("h_" + f.name).textContent = src + r.messages.join(" ");
+  }
+  const notes = [];
+  if (!data.is_electricity_bill) notes.push("Το αρχείο δεν μοιάζει με λογαριασμό ρεύματος.");
+  if (data.mailing_address_if_different)
+    notes.push(`Ο λογαριασμός έχει άλλη διεύθυνση αλληλογραφίας (${data.mailing_address_if_different}). Στη φόρμα μπήκε η διεύθυνση της παροχής.`);
+  notes.push(...data.warnings);
+  showNotes(notes, false);
+  const calls = data.calls.map(c => `${c.model} ${c.latency_s}s, ${c.tokens.input}+${c.tokens.output} tokens`).join(" → ");
+  $("meta").textContent = `${data.provider ? data.provider + " · " : ""}${calls} · κόστος €${data.total_cost.eur.toFixed(5)}`;
+}
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const fields = Object.fromEntries(FIELDS.map(f => [f.name, $("f_" + f.name).value]));
+  $("submit").disabled = true;
+  try {
+    const r = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ extraction_id: extractionId, fields }) });
+    const data = await r.json();
+    if (r.status === 422 && data.detail?.field_errors) {
+      for (const [name, msgs] of Object.entries(data.detail.field_errors)) {
+        $("f_" + name).className = "invalid";
+        const b = $("b_" + name); b.hidden = false; b.className = "badge invalid"; b.textContent = BADGE.invalid;
+        $("h_" + name).className = "hint err"; $("h_" + name).textContent = msgs.join(" ");
+      }
+      $("result").textContent = "Διόρθωσε τα πεδία με κόκκινο.";
+      return;
+    }
+    if (!r.ok) throw new Error("Η υποβολή απέτυχε.");
+    $("result").textContent = `Υποβλήθηκε (κωδ. ${data.submission_id.slice(0, 8)}).`;
+  } catch (e) {
+    $("result").textContent = e.message;
+  } finally {
+    $("submit").disabled = false;
+  }
+});
+
+const drop = $("drop"), fileInput = $("file");
+drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+fileInput.addEventListener("change", () => upload(fileInput.files[0]));
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); upload(e.dataTransfer.files[0]); });
+
+init();
+</script>
+</body>
+</html>

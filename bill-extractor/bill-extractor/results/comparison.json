@@ -1,0 +1,19 @@
+[
+  {
+    "model": "gemini-3.5-flash-lite",
+    "bills": 3,
+    "failed_calls": 0,
+    "field_accuracy": {
+      "full_name": "3/3",
+      "street_address": "3/3",
+      "postal_code": "3/3",
+      "city": "3/3",
+      "supply_number": "3/3"
+    },
+    "overall_field_accuracy": 1.0,
+    "bills_fully_correct": "3/3",
+    "median_response_time_s": 2.573,
+    "mean_cost_eur": 0.001622,
+    "mistakes": []
+  }
+]

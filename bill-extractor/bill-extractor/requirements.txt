@@ -1,0 +1,8 @@
+anthropic>=2.20
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+pypdfium2>=4.30
+pillow>=10.4
+pydantic>=2.8
+google-genai>=3.9
